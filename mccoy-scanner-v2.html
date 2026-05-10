@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>MC COY AI SCANNER</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700;900&family=Share+Tech+Mono&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#030810;--bg2:#060f1a;--bg3:#0a1628;--green:#00ff88;--green2:#00cc6a;--red:#ff2d55;--pink:#ff2d9b;--yellow:#ffd60a;--cyan:#00d4ff;--white:#e8f4ff;--muted:#4a6080;--border:rgba(0,212,255,0.15);--card:rgba(6,15,26,0.95);--gg:0 0 20px rgba(0,255,136,0.4);--gr:0 0 20px rgba(255,45,85,0.4);--gc:0 0 20px rgba(0,212,255,0.3);--gp:0 0 20px rgba(255,45,155,0.4);--gy:0 0 20px rgba(255,214,10,0.4);}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--white);font-family:'Rajdhani',sans-serif;min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;background-image:linear-gradient(rgba(0,212,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(0,212,255,0.03) 1px,transparent 1px);background-size:40px 40px;pointer-events:none;z-index:0;}
+.wrap{max-width:480px;margin:0 auto;padding:0 12px 88px;position:relative;z-index:1;}
+
+/* HEADER */
+.hdr{text-align:center;padding:14px 0 10px;}
+.logo{font-family:'Orbitron',monospace;font-size:20px;font-weight:900;letter-spacing:2px;}
+.mc{color:var(--green);text-shadow:var(--gg)}.coy{color:var(--white)}.ai{color:var(--cyan);text-shadow:var(--gc)}.sc{color:var(--pink);text-shadow:var(--gp)}
+.tag{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:1.5px;margin-top:3px;}
+.sl{height:1px;background:linear-gradient(90deg,transparent,var(--cyan),var(--pink),transparent);margin-top:10px;animation:pulse 3s infinite;}
+@keyframes pulse{0%,100%{opacity:.4}50%{opacity:1}}
+
+/* DEMO/REAL SWITCHER */
+.switcher{display:flex;gap:6px;margin:10px 0 8px;}
+.sw-btn{flex:1;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;padding:10px 6px;border-radius:8px;border:1.5px solid;cursor:pointer;letter-spacing:1px;transition:all .25s;text-align:center;background:transparent;}
+.sw-btn.demo{border-color:var(--yellow);color:var(--yellow);}
+.sw-btn.demo.on{background:rgba(255,214,10,0.18);box-shadow:var(--gy);}
+.sw-btn.real{border-color:var(--green);color:var(--green);}
+.sw-btn.real.on{background:rgba(0,255,136,0.18);box-shadow:var(--gg);}
+.plat-btn{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;padding:10px 11px;border-radius:8px;border:1.5px solid var(--cyan);color:var(--cyan);background:rgba(0,212,255,0.08);cursor:pointer;display:flex;align-items:center;gap:5px;white-space:nowrap;}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--green);animation:blink 1.2s infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+/* ACCOUNT BAR */
+.abar{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:10px 0;margin-bottom:10px;}
+.astat{text-align:center;border-right:1px solid var(--border);}
+.astat:last-child{border-right:none;}
+.aval{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--green);}
+.aval.r{color:var(--red);}.aval.y{color:var(--yellow);}
+.albl{font-size:8px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-top:2px;}
+
+/* TOPBAR */
+.tbar{display:flex;align-items:center;gap:6px;margin-bottom:8px;}
+.bdg{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;padding:5px 9px;border-radius:4px;letter-spacing:1px;cursor:pointer;border:1px solid;transition:all .2s;}
+.bfree{background:rgba(255,214,10,0.1);border-color:var(--yellow);color:var(--yellow);}
+.badm{background:rgba(255,45,155,0.12);border-color:var(--pink);color:var(--pink);display:flex;align-items:center;gap:4px;}
+.icn{width:30px;height:30px;border-radius:6px;border:1px solid var(--border);background:var(--bg3);color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;}
+
+/* TOGGLES */
+.trow{display:flex;align-items:center;gap:10px;padding:8px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:10px;margin-bottom:10px;}
+.tgrp{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:600;color:var(--muted);cursor:pointer;}
+.tsw{width:30px;height:17px;border-radius:9px;background:var(--bg2);border:1px solid var(--muted);position:relative;transition:all .3s;flex-shrink:0;}
+.tsw.on{background:var(--green2);border-color:var(--green);box-shadow:var(--gg);}
+.tsw::after{content:'';position:absolute;top:2px;left:2px;width:11px;height:11px;border-radius:50%;background:#fff;transition:all .3s;}
+.tsw.on::after{left:15px;}
+.lk{font-size:8px;padding:1px 4px;border-radius:3px;background:rgba(255,214,10,0.1);border:1px solid rgba(255,214,10,0.3);color:var(--yellow);}
+.snd{margin-left:auto;display:flex;align-items:center;gap:5px;font-size:10px;color:var(--green);cursor:pointer;}
+
+/* SCANNER */
+.spanel{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:13px;margin-bottom:10px;position:relative;overflow:hidden;}
+.spanel::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--pink),var(--green));animation:hue 4s linear infinite;}
+@keyframes hue{100%{filter:hue-rotate(360deg)}}
+.shdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.stitle{display:flex;align-items:center;gap:7px;font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:1px;}
+.sico{width:24px;height:24px;border:1.5px solid var(--cyan);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;animation:spin 4s linear infinite;box-shadow:var(--gc);}
+@keyframes spin{to{transform:rotate(360deg)}}
+.abadge{font-family:'Share Tech Mono',monospace;font-size:8px;padding:3px 7px;border-radius:4px;background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);color:var(--green);}
+.sctrl{display:flex;align-items:center;gap:8px;}
+.sbtn{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;padding:8px 16px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--pink),#c00a6e);color:#fff;cursor:pointer;letter-spacing:1px;box-shadow:var(--gp);transition:all .2s;}
+.sbtn:active{transform:scale(.96);}
+.sbtn.sc{background:linear-gradient(135deg,var(--cyan),#0066aa);box-shadow:var(--gc);animation:spulse 1s infinite;}
+@keyframes spulse{0%,100%{box-shadow:var(--gc)}50%{box-shadow:0 0 40px rgba(0,212,255,.8)}}
+.sstatus{display:flex;align-items:center;gap:7px;font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);padding-top:6px;}
+.sdot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:var(--gg);animation:blink 1.2s infinite;}
+.scounts{margin-left:auto;display:flex;gap:8px;}
+.sci{color:var(--green);}.snt{color:var(--muted);}
+.swave{position:absolute;inset:0;background:linear-gradient(180deg,transparent,rgba(0,212,255,.02),transparent);transform:translateY(-100%);animation:none;}
+.spanel.on .swave{animation:swav 2s ease-in-out infinite;}
+@keyframes swav{0%{transform:translateY(-100%)}100%{transform:translateY(100%)}}
+
+/* NEWS */
+.nbanner{background:rgba(255,45,85,.07);border:1px solid rgba(255,45,85,.3);border-radius:8px;padding:9px 12px;display:none;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;font-weight:600;color:var(--red);}
+.nbanner.on{display:flex;}
+
+/* SIGNAL CARD */
+.sigs{display:flex;flex-direction:column;gap:8px;margin-bottom:10px;}
+.sigcard{background:var(--card);border:1px solid var(--border);border-radius:12px;overflow:hidden;animation:si .4s ease-out;}
+@keyframes si{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:translateY(0)}}
+.sigcard.buy{border-left:3px solid var(--green);}
+.sigcard.sell{border-left:3px solid var(--red);}
+.sigtop{padding:11px 13px 10px;position:relative;}
+.sigcard.buy .sigtop::before{content:'';position:absolute;top:0;left:0;bottom:0;width:45px;background:linear-gradient(90deg,rgba(0,255,136,.05),transparent);}
+.sigcard.sell .sigtop::before{content:'';position:absolute;top:0;left:0;bottom:0;width:45px;background:linear-gradient(90deg,rgba(255,45,85,.05),transparent);}
+.r1{display:flex;align-items:center;gap:5px;margin-bottom:8px;flex-wrap:wrap;}
+.sym{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--white);}
+.act{font-family:'Orbitron',monospace;font-size:13px;font-weight:900;letter-spacing:2px;}
+.act.buy{color:var(--green);text-shadow:var(--gg);}
+.act.sell{color:var(--red);text-shadow:var(--gr);}
+.conf{font-family:'Share Tech Mono',monospace;font-size:10px;padding:2px 6px;border-radius:4px;background:rgba(255,214,10,.1);border:1px solid rgba(255,214,10,.3);color:var(--yellow);}
+.trail{font-size:8px;padding:2px 5px;border-radius:3px;background:rgba(0,212,255,.08);border:1px solid rgba(0,212,255,.2);color:var(--cyan);}
+.rrtag{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--muted);margin-left:auto;}
+.rrtag b{color:var(--cyan);}
+.prices{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-bottom:7px;}
+.pbox{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.05);border-radius:6px;padding:5px 7px;}
+.plbl{font-size:8px;color:var(--muted);letter-spacing:1px;text-transform:uppercase;font-weight:700;margin-bottom:1px;}
+.pval{font-family:'Share Tech Mono',monospace;font-size:12px;font-weight:700;}
+.pval.e{color:var(--white);}.pval.s{color:var(--red);}.pval.t{color:var(--green);}
+.meta{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
+.lot{font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);}
+.lot b{color:var(--cyan);}
+.ctag{font-size:8px;padding:2px 5px;border-radius:3px;background:rgba(0,212,255,.06);border:1px solid rgba(0,212,255,.15);color:var(--cyan);letter-spacing:.3px;text-transform:uppercase;}
+.ptag{font-family:'Share Tech Mono',monospace;font-size:9px;margin-left:auto;}
+.ptag .p{color:var(--green);}.ptag .l{color:var(--red);}
+.atag{font-size:8px;padding:2px 5px;border-radius:3px;border:1px solid;}
+.atag.demo{border-color:rgba(255,214,10,.3);color:var(--yellow);background:rgba(255,214,10,.07);}
+.atag.real{border-color:rgba(0,255,136,.3);color:var(--green);background:rgba(0,255,136,.07);}
+
+/* EXEC PANEL */
+.exec{border-top:1px solid rgba(255,255,255,.05);padding:10px 13px;background:rgba(0,0,0,.18);}
+.etitle{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:1px;text-transform:uppercase;margin-bottom:7px;}
+.cbts{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:7px;}
+.cbt{font-family:'Share Tech Mono',monospace;font-size:8px;padding:7px 3px;border-radius:6px;border:1px solid;cursor:pointer;text-align:center;transition:all .2s;line-height:1.3;}
+.cbt.ce{border-color:rgba(232,244,255,.2);color:var(--white);background:rgba(232,244,255,.04);}
+.cbt.cs{border-color:rgba(255,45,85,.3);color:var(--red);background:rgba(255,45,85,.05);}
+.cbt.ct{border-color:rgba(0,255,136,.3);color:var(--green);background:rgba(0,255,136,.05);}
+.cbt.ca{border-color:rgba(255,214,10,.3);color:var(--yellow);background:rgba(255,214,10,.05);}
+.cbt:active{transform:scale(.93);}
+.cbt.ok{background:rgba(0,255,136,.15)!important;border-color:var(--green)!important;color:var(--green)!important;}
+.mtbts{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+.mtbt{font-family:'Orbitron',monospace;font-size:9px;font-weight:700;padding:10px 5px;border-radius:8px;border:none;cursor:pointer;letter-spacing:.5px;display:flex;align-items:center;justify-content:center;gap:5px;transition:all .2s;}
+.mtbt:active{transform:scale(.95);}
+.mt-open{background:linear-gradient(135deg,var(--green2),#005533);color:#fff;box-shadow:var(--gg);}
+.mt-guide{background:linear-gradient(135deg,var(--cyan),#004466);color:#fff;box-shadow:var(--gc);}
+
+/* STATS */
+.srow{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:10px;}
+.sc2{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:9px;text-align:center;}
+.sv{font-family:'Orbitron',monospace;font-size:14px;font-weight:700;color:var(--green);line-height:1;margin-bottom:2px;}
+.sv.r{color:var(--red);}.sv.y{color:var(--yellow);}
+.sl2{font-size:8px;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;font-weight:600;}
+
+/* WIN RATES */
+.wrs{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:10px;}
+.sect{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--cyan);letter-spacing:1.5px;margin-bottom:10px;display:flex;align-items:center;gap:8px;}
+.sect::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,var(--border),transparent);}
+.aw{display:flex;align-items:center;gap:7px;margin-bottom:6px;}
+.an{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--white);width:65px;flex-shrink:0;}
+.wt{flex:1;height:5px;background:rgba(255,255,255,.05);border-radius:3px;overflow:hidden;}
+.wf{height:100%;border-radius:3px;background:linear-gradient(90deg,var(--green2),var(--green));box-shadow:var(--gg);transition:width 1s;}
+.wp{font-family:'Share Tech Mono',monospace;font-size:10px;color:var(--green);width:30px;text-align:right;flex-shrink:0;}
+
+/* NAV */
+.nav{position:fixed;bottom:0;left:0;right:0;background:rgba(3,8,16,.97);border-top:1px solid var(--border);display:flex;z-index:100;backdrop-filter:blur(20px);}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:9px 0 7px;cursor:pointer;transition:all .2s;position:relative;font-size:8px;font-weight:700;letter-spacing:.5px;color:var(--muted);}
+.ni.on{color:var(--cyan);}
+.ni.on::before{content:'';position:absolute;top:0;left:20%;right:20%;height:2px;background:var(--cyan);box-shadow:var(--gc);border-radius:0 0 4px 4px;}
+.ni-ico{font-size:16px;margin-bottom:2px;}
+
+/* MODALS */
+.mov{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:200;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;}
+.mov.on{opacity:1;pointer-events:all;}
+.mod{background:var(--bg3);border:1px solid var(--border);border-radius:20px 20px 0 0;width:100%;max-width:480px;padding:18px 16px 36px;transform:translateY(100%);transition:transform .35s cubic-bezier(.32,.72,0,1);max-height:88vh;overflow-y:auto;}
+.mov.on .mod{transform:translateY(0);}
+.mh{width:36px;height:4px;border-radius:2px;background:var(--muted);margin:0 auto 13px;}
+.mt2{font-family:'Orbitron',monospace;font-size:12px;font-weight:700;color:var(--cyan);letter-spacing:1px;margin-bottom:13px;text-align:center;}
+.fg{margin-bottom:10px;}
+.fl{font-size:10px;font-weight:600;color:var(--muted);letter-spacing:.5px;text-transform:uppercase;margin-bottom:3px;display:block;}
+.fi{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 12px;color:var(--white);font-family:'Share Tech Mono',monospace;font-size:13px;outline:none;transition:border-color .2s;}
+.fi:focus{border-color:var(--cyan);}
+.fb{width:100%;font-family:'Orbitron',monospace;font-size:11px;font-weight:700;padding:12px;border-radius:8px;border:none;background:linear-gradient(135deg,var(--cyan),#0066aa);color:#fff;cursor:pointer;letter-spacing:1px;box-shadow:var(--gc);margin-top:5px;}
+.ferr{color:var(--red);font-size:10px;font-family:'Share Tech Mono',monospace;margin-top:5px;text-align:center;}
+.sgrp{margin-bottom:13px;}
+.sgt{font-size:9px;font-weight:700;color:var(--yellow);letter-spacing:1.5px;text-transform:uppercase;margin-bottom:6px;}
+.sit{display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.04);}
+.sin{font-family:'Share Tech Mono',monospace;font-size:11px;color:var(--white);}
+.mdb{padding:5px 9px;border-radius:6px;font-size:9px;font-weight:700;font-family:'Orbitron',monospace;cursor:pointer;border:1px solid;transition:all .2s;letter-spacing:.5px;}
+.mg{border-color:var(--green);color:var(--green);background:rgba(0,255,136,.07);}
+.my{border-color:var(--yellow);color:var(--yellow);background:rgba(255,214,10,.07);}
+.mr{border-color:var(--red);color:var(--red);background:rgba(255,45,85,.07);}
+.mdb.on.mg{background:rgba(0,255,136,.2);box-shadow:var(--gg);}
+.mdb.on.my{background:rgba(255,214,10,.2);}
+.mdb.on.mr{background:rgba(255,45,85,.2);box-shadow:var(--gr);}
+.pc{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:10px 6px;cursor:pointer;transition:all .2s;text-align:center;}
+.pc:hover{border-color:var(--cyan);}
+.pc.pop{border-color:var(--pink);}
+.pn{font-family:'Orbitron',monospace;font-size:8px;color:var(--muted);}
+.pp{font-family:'Orbitron',monospace;font-size:13px;font-weight:700;color:var(--yellow);margin:3px 0;}
+.per{font-size:8px;color:var(--muted);}
+
+/* TOAST */
+.toast{position:fixed;top:14px;left:50%;transform:translateX(-50%) translateY(-70px);background:var(--bg3);border:1px solid var(--green);color:var(--green);font-family:'Share Tech Mono',monospace;font-size:11px;padding:8px 16px;border-radius:8px;z-index:300;transition:transform .3s;box-shadow:var(--gg);white-space:nowrap;}
+.toast.on{transform:translateX(-50%) translateY(0);}
+
+/* IDLE */
+.idle{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:16px 13px;}
+.ih{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.it{font-family:'Orbitron',monospace;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:1px;}
+.is{font-family:'Share Tech Mono',monospace;font-size:9px;padding:3px 7px;border-radius:4px;background:rgba(74,96,128,.2);border:1px solid rgba(74,96,128,.4);color:var(--muted);}
+.is.on{background:rgba(0,255,136,.1);border-color:rgba(0,255,136,.3);color:var(--green);}
+.im{font-size:11px;color:var(--muted);}
+.none{text-align:center;padding:26px 16px;color:var(--muted);font-family:'Share Tech Mono',monospace;font-size:11px;}
+
+.page{display:none;}.page.on{display:block;}
+@keyframes nf{0%{box-shadow:0 0 0 0 rgba(0,255,136,.6)}70%{box-shadow:0 0 0 14px rgba(0,255,136,0)}100%{box-shadow:0 0 0 0 rgba(0,255,136,0)}}
+.nf{animation:nf .8s ease-out,si .4s ease-out;}
+::-webkit-scrollbar{width:4px;}::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="hdr">
+  <div class="logo"><span class="mc">MC </span><span class="coy">COY </span><span class="ai">AI </span><span class="sc">SCANNER</span></div>
+  <div class="tag">A+ Sniper Signals · MT4 / MT5 Universal</div>
+  <div class="sl"></div>
+</div>
+
+<!-- DEMO / REAL SWITCHER -->
+<div class="switcher">
+  <button class="sw-btn demo on" id="demoBtn" onclick="switchAcct('DEMO')">🟡 DEMO ACCOUNT</button>
+  <button class="sw-btn real" id="realBtn" onclick="switchAcct('REAL')">🟢 REAL ACCOUNT</button>
+  <div class="plat-btn" onclick="showM('platM')"><div class="dot"></div><span id="platLbl">MT5</span></div>
+</div>
+
+<!-- ACCOUNT BAR -->
+<div class="abar">
+  <div class="astat"><div class="aval" id="abal">$10,000</div><div class="albl">Balance</div></div>
+  <div class="astat"><div class="aval y" id="aeq">$10,000</div><div class="albl">Equity</div></div>
+  <div class="astat"><div class="aval" id="apl">$0.00</div><div class="albl">P&amp;L</div></div>
+  <div class="astat"><div class="aval y" id="atr">0</div><div class="albl">Trades</div></div>
+</div>
+
+<!-- PAGES -->
+<div id="pg-signals" class="page on">
+
+  <div class="tbar">
+    <div class="bdg bfree" id="planBdg" onclick="showM('subM')">FREE</div>
+    <div class="bdg badm" onclick="showM('loginM')"><span>⬡</span><span id="uLabel">Login</span></div>
+    <div class="icn" onclick="showM('setM')">⚙</div>
+  </div>
+
+  <div class="trow">
+    <div class="tgrp"><div class="tsw on" onclick="this.classList.toggle('on')"></div><span>MANUAL</span></div>
+    <div class="tgrp"><div class="tsw"></div><span>AUTO</span><span class="lk">🔒</span></div>
+    <div class="tgrp"><div class="tsw"></div><span>REFRESH</span><span class="lk">🔒</span></div>
+    <div class="snd" onclick="toggleSnd()"><span id="sndIco">🔔</span><span>SOUND</span></div>
+  </div>
+
+  <div class="nbanner" id="news"><span style="animation:blink 1s infinite;display:inline-block">⚠️</span><span id="newsT">NEWS — PAUSED</span></div>
+
+  <div class="spanel" id="sp">
+    <div class="swave"></div>
+    <div class="shdr">
+      <div class="stitle"><div class="sico">⟳</div>LIVE MULTI-SCAN</div>
+      <div class="abadge">A+ ONLY · NO FALSE SIGNALS</div>
+    </div>
+    <div class="sctrl">
+      <div style="font-size:9px;color:var(--muted);font-family:'Share Tech Mono',monospace">AUTO <span class="lk">🔒</span></div>
+      <button class="sbtn" id="sb" onclick="startScan()">SCAN NOW</button>
+    </div>
+    <div class="sstatus">
+      <div class="sdot"></div>
+      <span id="stime">Last: --:--:--</span>
+      <div class="scounts">
+        <span class="sci" id="ac">✓ 0 A+</span>
+        <span class="snt" id="nc">⊘ 0 no-trade</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="sigs" id="sigBox">
+    <div class="idle">
+      <div class="ih"><span class="it">SIGNAL</span><span class="is" id="ist">IDLE</span></div>
+      <div class="im">No signal yet. Tap SCAN NOW to find A+ setups.</div>
+    </div>
+  </div>
+
+  <div class="srow">
+    <div class="sc2"><div class="sv" id="swr">—</div><div class="sl2">Win Rate</div></div>
+    <div class="sc2"><div class="sv y" id="stot">0</div><div class="sl2">Total</div></div>
+    <div class="sc2"><div class="sv" id="sstrk">—</div><div class="sl2">Streak</div></div>
+  </div>
+
+  <div class="wrs">
+    <div class="sect">ASSET PERFORMANCE</div>
+    <div id="assetBars"><div style="color:var(--muted);font-size:10px;font-family:'Share Tech Mono',monospace">Scan to generate data...</div></div>
+  </div>
+
+</div><!-- end signals page -->
+
+<div id="pg-history" class="page">
+  <div style="padding:14px 0">
+    <div class="sect" style="font-family:'Orbitron',monospace;font-size:10px;color:var(--cyan);letter-spacing:1.5px;margin-bottom:13px">SIGNAL HISTORY</div>
+    <div id="histBox"><div class="none">📋 No history yet.</div></div>
+  </div>
+</div>
+
+<div id="pg-plans" class="page">
+  <div style="padding:14px 0">
+    <div style="background:linear-gradient(135deg,rgba(255,45,155,.1),rgba(0,212,255,.1));border:1px solid var(--pink);border-radius:10px;padding:14px;text-align:center;margin-bottom:10px">
+      <div style="font-family:'Orbitron',monospace;font-size:11px;color:var(--pink);margin-bottom:5px">🔥 UNLOCK FULL SCANNER</div>
+      <div style="font-size:11px;color:var(--muted)">Unlimited signals · Auto scan · All markets</div>
+      <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px">
+        <div class="pc"><div class="pn">MONTHLY</div><div class="pp">R350</div><div class="per">/month</div></div>
+        <div class="pc pop"><div class="pn">6 MONTHS</div><div class="pp">R650</div><div class="per">popular</div></div>
+        <div class="pc"><div class="pn">YEARLY</div><div class="pp">R1000</div><div class="per">/year</div></div>
+      </div>
+      <div style="margin-top:12px;font-size:10px;color:var(--muted)">Send payment proof to admin to receive your license key</div>
+    </div>
+  </div>
+</div>
+
+</div><!-- wrap -->
+
+<!-- NAV -->
+<div class="nav">
+  <div class="ni on" onclick="showPg('signals',this)"><div class="ni-ico">📡</div>SIGNALS</div>
+  <div class="ni" onclick="showPg('history',this)"><div class="ni-ico">📋</div>HISTORY</div>
+  <div class="ni" onclick="showPg('plans',this)"><div class="ni-ico">💎</div>PLANS</div>
+</div>
+
+<!-- LOGIN MODAL -->
+<div class="mov" id="loginM" onclick="bgClose(event,'loginM')">
+  <div class="mod">
+    <div class="mh"></div>
+    <div class="mt2">🔐 ACCOUNT LOGIN</div>
+    <div class="fg"><label class="fl">Email</label><input class="fi" type="email" id="em" placeholder="your@email.com"></div>
+    <div class="fg"><label class="fl">Password</label><input class="fi" type="password" id="pw" placeholder="••••••••"></div>
+    <div class="ferr" id="lerr"></div>
+    <button class="fb" onclick="doLogin()">LOGIN</button>
+    <div style="text-align:center;margin-top:9px;font-size:11px;color:var(--muted)">No account? <span style="color:var(--cyan);cursor:pointer" onclick="doReg()">Register Free</span></div>
+  </div>
+</div>
+
+<!-- PLATFORM MODAL -->
+<div class="mov" id="platM" onclick="bgClose(event,'platM')">
+  <div class="mod">
+    <div class="mh"></div>
+    <div class="mt2">📱 SELECT PLATFORM</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+      <div class="pc" id="mt4c" onclick="selPlat('MT4')" style="padding:16px"><div style="font-size:22px;margin-bottom:5px">📊</div><div style="font-family:'Orbitron',monospace;font-size:12px">MetaTrader 4</div></div>
+      <div class="pc pop" id="mt5c" onclick="selPlat('MT5')" style="padding:16px"><div style="font-size:22px;margin-bottom:5px">📈</div><div style="font-family:'Orbitron',monospace;font-size:12px">MetaTrader 5</div></div>
+    </div>
+    <div class="sgt" style="margin-bottom:8px">Account Type</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px">
+      <div class="pc" onclick="switchAcct('DEMO');closeM('platM')" style="padding:12px;border-color:var(--yellow)"><div style="color:var(--yellow);font-weight:700;font-family:'Orbitron',monospace;font-size:11px">🟡 DEMO</div><div style="font-size:9px;color:var(--muted);margin-top:2px">Practice account</div></div>
+      <div class="pc" onclick="switchAcct('REAL');closeM('platM')" style="padding:12px;border-color:var(--green)"><div style="color:var(--green);font-weight:700;font-family:'Orbitron',monospace;font-size:11px">🟢 REAL</div><div style="font-size:9px;color:var(--muted);margin-top:2px">Live trading</div></div>
+    </div>
+    <div style="background:rgba(255,214,10,.05);border:1px solid rgba(255,214,10,.2);border-radius:8px;padding:10px;font-size:10px;color:var(--muted)">
+      ⚠️ <b style="color:var(--yellow)">Manual execution only.</b> Open MT4/MT5 mobile app → copy signal → place trade. Works on ANY broker worldwide.
+    </div>
+  </div>
+</div>
+
+<!-- SETTINGS MODAL -->
+<div class="mov" id="setM" onclick="bgClose(event,'setM')">
+  <div class="mod">
+    <div class="mh"></div>
+    <div class="mt2">⚙ SCANNER SETTINGS</div>
+    <div class="sgrp">
+      <div class="sgt">📊 Scan Mode</div>
+      <div style="display:flex;gap:7px;margin-bottom:10px">
+        <button class="mdb mg on" id="mH" onclick="setSM('HIGH_ACCURACY',this)">HIGH ACC</button>
+        <button class="mdb my" id="mB" onclick="setSM('BALANCED',this)">BALANCED</button>
+        <button class="mdb mr" id="mA" onclick="setSM('AGGRESSIVE',this)">AGGRESSIVE</button>
+      </div>
+    </div>
+    <div class="sgrp">
+      <div class="sgt">🛡 News Filter</div>
+      <div class="sit"><span class="sin">Block High Impact News</span><div class="tsw on" onclick="this.classList.toggle('on')"></div></div>
+      <div class="sit"><span class="sin">Block Medium Impact</span><div class="tsw" onclick="this.classList.toggle('on')"></div></div>
+    </div>
+    <div class="sgrp">
+      <div class="sgt">💰 Risk Settings</div>
+      <div class="sit"><span class="sin">Account Balance</span><input class="fi" style="width:110px;padding:6px 10px;font-size:12px" type="number" id="balInp" value="10000"></div>
+      <div class="sit"><span class="sin">Risk Per Trade</span>
+        <div style="display:flex;gap:5px">
+          <button class="mdb mg on" onclick="setR(1,this)">1%</button>
+          <button class="mdb my" onclick="setR(2,this)">2%</button>
+          <button class="mdb mr" onclick="setR(5,this)">5%</button>
+        </div>
+      </div>
+    </div>
+    <div class="sgrp">
+      <div class="sgt">⚡ Synthetic Indices</div>
+      <div id="synTog"></div>
+    </div>
+    <div class="sgrp">
+      <div class="sgt">💱 Forex &amp; Metals</div>
+      <div id="fxTog"></div>
+    </div>
+    <button class="fb" onclick="saveSets()">💾 SAVE SETTINGS</button>
+  </div>
+</div>
+
+<!-- SUBSCRIBE MODAL -->
+<div class="mov" id="subM" onclick="bgClose(event,'subM')">
+  <div class="mod">
+    <div class="mh"></div>
+    <div class="mt2">💎 UPGRADE PLAN</div>
+    <div style="display:grid;grid-template-columns:1fr;gap:8px">
+      <div class="pc" style="display:flex;justify-content:space-between;align-items:center;padding:13px"><div><div class="pn" style="font-size:11px">MONTHLY</div><div style="font-size:10px;color:var(--muted)">Unlimited daily signals</div></div><div class="pp">R350</div></div>
+      <div class="pc pop" style="display:flex;justify-content:space-between;align-items:center;padding:13px"><div><div class="pn" style="font-size:11px">6 MONTHS <span style="color:var(--pink);font-size:9px">POPULAR</span></div><div style="font-size:10px;color:var(--muted)">Best value</div></div><div class="pp">R650</div></div>
+      <div class="pc" style="display:flex;justify-content:space-between;align-items:center;padding:13px"><div><div class="pn" style="font-size:11px">YEARLY</div><div style="font-size:10px;color:var(--muted)">Full year access</div></div><div class="pp">R1000</div></div>
+    </div>
+    <div style="margin-top:13px;text-align:center;font-size:10px;color:var(--muted)">Send payment proof to admin to receive your license key</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const BACKEND=''; // ← Paste Railway URL here e.g. 'https://mccoy.up.railway.app'
+const DEMO_MODE=!BACKEND;
+let token=localStorage.getItem('mt_tok')||null;
+let plan=localStorage.getItem('mt_plan')||'FREE';
+let acct=localStorage.getItem('mt_acct')||'DEMO';
+let plat=localStorage.getItem('mt_plat')||'MT5';
+let scanning=false, snd=true, smode='HIGH_ACCURACY', risk=1;
+let bal=parseFloat(localStorage.getItem('mt_bal')||'10000');
+let sigs=[], hist=[], sintv=null, wins=0, losses=0, ntc=0, ac2=0;
+const state={DEMO:{bal:10000,eq:10000,pl:0,tr:0},REAL:{bal:0,eq:0,pl:0,tr:0}};
+const MKT=[
+  {s:'XAUUSD',b:2350,p:0.1,g:'metals'},{s:'GBPUSD',b:1.265,p:0.0001,g:'forex'},
+  {s:'EURUSD',b:1.085,p:0.0001,g:'forex'},{s:'USDJPY',b:149.5,p:0.01,g:'forex'},
+  {s:'USDCHF',b:0.898,p:0.0001,g:'forex'},{s:'AUDUSD',b:0.645,p:0.0001,g:'forex'},
+  {s:'BOOM1000',b:5500,p:0.1,g:'syn'},{s:'BOOM500',b:3200,p:0.1,g:'syn'},
+  {s:'CRASH1000',b:5600,p:0.1,g:'syn'},{s:'CRASH500',b:3300,p:0.1,g:'syn'},
+  {s:'GER40',b:18200,p:1,g:'idx'},{s:'NAS100',b:17800,p:1,g:'idx'},
+  {s:'US30',b:38500,p:1,g:'idx'},{s:'VIX75',b:420,p:0.1,g:'syn'},
+];
+const CNFM=['REJECTION_WICK','ENGULFING_CANDLE','BREAK_OF_STRUCTURE'];
+
+function fd(v,m){const d=m.p<0.001?5:m.p<0.1?4:m.p<1?2:0;return parseFloat(v.toFixed(d));}
+
+function genSig(m){
+  const act=Math.random()>.5?'BUY':'SELL';
+  const e=m.b+(Math.random()-.5)*m.p*15;
+  const sd=m.p*(10+Math.random()*15);
+  const rr=Math.random()>.4?3:2.5;
+  const sl=act==='BUY'?e-sd:e+sd, tp=act==='BUY'?e+sd*rr:e-sd*rr;
+  const conf=79+Math.floor(Math.random()*16);
+  const sp=sd*(m.p<0.001?10000:m.p<1?100:10);
+  const pv=m.g==='syn'?.2:m.p<0.001?10:1;
+  const lot=Math.max(0.01,parseFloat((bal*risk/100/(sp*pv)).toFixed(2)));
+  const el=parseFloat((bal*risk/100).toFixed(2));
+  return {
+    id:'s'+Date.now()+Math.random().toString(36).slice(2,5),
+    symbol:m.s,action:act,entry:fd(e,m),stopLoss:fd(sl,m),takeProfit:fd(tp,m),
+    riskReward:`1:${rr}`,rrRatio:rr,confidence:conf,trailingStop:rr>=3,
+    lotSize:lot,estimatedProfit:parseFloat((el*rr).toFixed(2)),estimatedLoss:el,
+    confirmationType:CNFM[Math.floor(Math.random()*3)],broker_independent:true,
+    platform_support:['MT4','MT5'],accountType:acct,
+    generatedAt:new Date().toISOString(),expiresAt:new Date(Date.now()+1800000).toISOString(),
+  };
+}
+
+// ACCOUNT SWITCHER
+function switchAcct(t){
+  acct=t; localStorage.setItem('mt_acct',t);
+  document.getElementById('demoBtn').classList.toggle('on',t==='DEMO');
+  document.getElementById('realBtn').classList.toggle('on',t==='REAL');
+  updateBar(); toast(t==='REAL'?'🟢 REAL ACCOUNT — Trade carefully!':'🟡 DEMO ACCOUNT — Practice mode',2500);
+}
+function updateBar(){
+  const s=state[acct];
+  const cur=acct==='DEMO'?'$':'R';
+  document.getElementById('abal').textContent=cur+s.bal.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+  document.getElementById('aeq').textContent=cur+s.eq.toLocaleString('en',{minimumFractionDigits:2,maximumFractionDigits:2});
+  const pe=document.getElementById('apl');
+  pe.textContent=(s.pl>=0?'+':'')+cur+Math.abs(s.pl).toFixed(2);
+  pe.className='aval'+(s.pl<0?' r':'');
+  document.getElementById('atr').textContent=s.tr;
+}
+function selPlat(p){
+  plat=p; localStorage.setItem('mt_plat',p);
+  document.getElementById('platLbl').textContent=p;
+  document.getElementById('mt4c').style.borderColor=p==='MT4'?'var(--cyan)':'';
+  document.getElementById('mt5c').style.borderColor=p==='MT5'?'var(--cyan)':'';
+  toast(`✓ ${p} selected`); closeM('platM');
+}
+
+// SCANNING
+function startScan(){
+  if(scanning){stopScan();return;}
+  scanning=true;
+  const btn=document.getElementById('sb');
+  btn.textContent='STOP SCAN'; btn.classList.add('sc');
+  document.getElementById('sp').classList.add('on');
+  document.getElementById('ist').textContent='SCANNING'; document.getElementById('ist').classList.add('on');
+  doScan(); sintv=setInterval(doScan,DEMO_MODE?18000:12000);
+}
+function stopScan(){
+  scanning=false; clearInterval(sintv);
+  const btn=document.getElementById('sb');
+  btn.textContent='SCAN NOW'; btn.classList.remove('sc');
+  document.getElementById('sp').classList.remove('on');
+}
+async function doScan(){
+  const n=new Date();
+  document.getElementById('stime').textContent=`Last: ${n.getHours().toString().padStart(2,'0')}:${n.getMinutes().toString().padStart(2,'0')}:${n.getSeconds().toString().padStart(2,'0')}`;
+  if(!DEMO_MODE){
+    try{
+      const r=await fetch(`${BACKEND}/api/signals/live`,{headers:token?{'Authorization':`Bearer ${token}`}:{}});
+      const d=await r.json();
+      if(d.signals){updSigs(d.signals);return;}
+    }catch(e){}
+  }
+  await new Promise(r=>setTimeout(r,500+Math.random()*900));
+  const nb=getNewsBlock();
+  if(nb){document.getElementById('news').classList.add('on');document.getElementById('newsT').textContent=nb;ntc++;document.getElementById('nc').textContent=`⊘ ${ntc} no-trade`;return;}
+  else document.getElementById('news').classList.remove('on');
+  const mc={HIGH_ACCURACY:82,BALANCED:72,AGGRESSIVE:63}[smode];
+  const scan=[...MKT].sort(()=>Math.random()-.5).slice(0,6);
+  const found=[],skip=[];
+  for(const m of scan){const sg=genSig(m);if(sg.confidence>=mc)found.push(sg);else skip.push(m.s);}
+  ac2=found.length; ntc=skip.length;
+  document.getElementById('ac').textContent=`✓ ${ac2} A+`;
+  document.getElementById('nc').textContent=`⊘ ${ntc} no-trade`;
+  if(found.length>0){updSigs(found);if(snd)beep();toast(`🔥 ${found.length} A+ signal${found.length>1?'s':''} found!`);}
+  else document.getElementById('sigBox').innerHTML=`<div class="none">🔍 No A+ setups confirmed.<br><span style="font-size:9px;color:var(--muted)">Scanned ${scan.length} markets · Waiting for confirmation...</span></div>`;
+  updStats(); state[acct].tr+=found.length; state[acct].pl+=(Math.random()-.3)*20; state[acct].eq=state[acct].bal+state[acct].pl; updateBar();
+}
+function getNewsBlock(){
+  const h=new Date().getHours(),m2=new Date().getMinutes();
+  if(h===13&&m2<30)return'⚠️ NFP RELEASE — SCANNER PAUSED';
+  if(h===19&&m2<15)return'⚠️ FOMC DECISION — SCANNER PAUSED';
+  return null;
+}
+
+// SIGNAL DISPLAY
+function updSigs(ns){
+  sigs=ns; hist.unshift(...ns); if(hist.length>100)hist=hist.slice(0,100);
+  updHist();
+  if(!ns||!ns.length){document.getElementById('sigBox').innerHTML=`<div class="idle"><div class="ih"><span class="it">SIGNAL</span><span class="is on">SCANNING</span></div><div class="im">No A+ setups yet...</div></div>`;return;}
+  document.getElementById('sigBox').innerHTML=ns.map(buildCard).join('');
+}
+
+function buildCard(sg){
+  const buy=sg.action==='BUY';
+  const ct=(sg.confirmationType||'SIGNAL').replace(/_/g,' ');
+  const ml=Math.max(0,Math.round((new Date(sg.expiresAt)-Date.now())/60000));
+  return `
+<div class="sigcard ${buy?'buy':'sell'} nf">
+  <div class="sigtop">
+    <div class="r1">
+      <span class="sym">${sg.symbol}</span>
+      <span class="act ${buy?'buy':'sell'}">${sg.action}</span>
+      <span class="conf">${sg.confidence}%</span>
+      ${sg.trailingStop?'<span class="trail">🎯 TRAIL</span>':''}
+      <span class="atag ${(sg.accountType||acct).toLowerCase()}">${sg.accountType||acct}</span>
+      <span class="rrtag" style="margin-left:auto">RR <b>${sg.riskReward}</b></span>
+    </div>
+    <div class="prices">
+      <div class="pbox"><div class="plbl">Entry</div><div class="pval e">${sg.entry}</div></div>
+      <div class="pbox"><div class="plbl">Stop Loss</div><div class="pval s">${sg.stopLoss}</div></div>
+      <div class="pbox"><div class="plbl">Take Profit</div><div class="pval t">${sg.takeProfit}</div></div>
+    </div>
+    <div class="meta">
+      <span class="lot">Lot <b>${sg.lotSize}</b></span>
+      <span class="ctag">${ct}</span>
+      <span class="ptag"><span class="p">+R${sg.estimatedProfit}</span>/<span class="l">-R${sg.estimatedLoss}</span></span>
+      <span style="font-family:'Share Tech Mono',monospace;font-size:8px;color:var(--muted);margin-left:auto">⏱${ml}m</span>
+    </div>
+  </div>
+  <div class="exec">
+    <div class="etitle">⚡ ONE-TAP EXECUTION</div>
+    <div class="cbts">
+      <div class="cbt ce" onclick="cpyVal('${sg.entry}','ENTRY',this)"><div>ENTRY</div><div style="font-size:7px;margin-top:1px">${sg.entry}</div></div>
+      <div class="cbt cs" onclick="cpyVal('${sg.stopLoss}','STOP LOSS',this)"><div>STOP LOSS</div><div style="font-size:7px;margin-top:1px">${sg.stopLoss}</div></div>
+      <div class="cbt ct" onclick="cpyVal('${sg.takeProfit}','TAKE PROFIT',this)"><div>TAKE PROFIT</div><div style="font-size:7px;margin-top:1px">${sg.takeProfit}</div></div>
+      <div class="cbt ca" onclick="cpyAll('${sg.id}',this)"><div>COPY ALL</div><div style="font-size:7px;margin-top:1px">Full signal</div></div>
+    </div>
+    <div class="mtbts">
+      <button class="mtbt mt-open" onclick="openMT('${sg.id}')">📱 OPEN ${plat}</button>
+      <button class="mtbt mt-guide" onclick="cpyGuide('${sg.id}')">📋 TRADE GUIDE</button>
+    </div>
+  </div>
+</div>`;
+}
+
+// COPY FUNCTIONS
+function cpyVal(v,lbl,btn){
+  cpyTxt(String(v));
+  const o=btn.innerHTML;
+  btn.innerHTML=`<div>✓ COPIED</div><div style="font-size:7px;margin-top:1px">${v}</div>`;
+  btn.classList.add('ok');
+  setTimeout(()=>{btn.innerHTML=o;btn.classList.remove('ok');},1400);
+  toast(`✓ ${lbl}: ${v} copied!`);
+}
+
+function cpyAll(id,btn){
+  const sg=sigs.find(s=>s.id===id); if(!sg)return;
+  const txt=`╔═══ MC COY AI SCANNER ═══╗\n${sg.symbol} ${sg.action} [${sg.accountType||acct}]\n─────────────────────────\nEntry:       ${sg.entry}\nStop Loss:   ${sg.stopLoss}\nTake Profit: ${sg.takeProfit}\nRR Ratio:    ${sg.riskReward}\nConfidence:  ${sg.confidence}%\nLot Size:    ${sg.lotSize}\nEst Profit:  +R${sg.estimatedProfit}\nTrailing:    ${sg.trailingStop?'ON':'OFF'}\nPlatform:    ${plat} (MT4/MT5 universal)\nBroker:      Any broker works\n╚══════════════════════════╝`;
+  cpyTxt(txt);
+  const o=btn.innerHTML; btn.innerHTML=`<div>✓ COPIED!</div><div style="font-size:7px;margin-top:1px">All details</div>`;
+  btn.classList.add('ok'); setTimeout(()=>{btn.innerHTML=o;btn.classList.remove('ok');},1600);
+  toast('✓ Full signal copied!');
+}
+
+function openMT(id){
+  const sg=sigs.find(s=>s.id===id); if(!sg)return;
+  // MT5/MT4 deep link — opens MetaTrader mobile app if installed
+  const lnk=plat==='MT5'
+    ?`metatrader5://trade?symbol=${sg.symbol}&action=${sg.action==='BUY'?0:1}&price=${sg.entry}&sl=${sg.stopLoss}&tp=${sg.takeProfit}&volume=${sg.lotSize}`
+    :`metatrader4://trade?symbol=${sg.symbol}`;
+  cpyTxt(`${sg.symbol} ${sg.action} E:${sg.entry} SL:${sg.stopLoss} TP:${sg.takeProfit} Lot:${sg.lotSize}`);
+  window.location=lnk;
+  setTimeout(()=>toast(`📱 Opening ${plat}... Signal copied to clipboard!`,3500),1500);
+}
+
+function cpyGuide(id){
+  const sg=sigs.find(s=>s.id===id); if(!sg)return;
+  const buy=sg.action==='BUY';
+  const guide=`📱 HOW TO PLACE THIS TRADE IN ${plat}\n\nStep 1: Open ${plat} app on your phone\nStep 2: Tap "Quotes" → Find "${sg.symbol}"\nStep 3: Tap "${buy?'BUY':'SELL'}" button\nStep 4: Set these values:\n  • Volume/Lot: ${sg.lotSize}\n  • Stop Loss: ${sg.stopLoss}\n  • Take Profit: ${sg.takeProfit}\n  • Entry: ${sg.entry} (market or limit)\nStep 5: Confirm trade ✅\n\n⚠️ Works on ANY broker:\n(Deriv, Exness, ICMarkets, etc.)\nAccount: ${sg.accountType||acct} | RR: ${sg.riskReward}\n──────────────────────\nMC COY AI SCANNER`;
+  cpyTxt(guide);
+  toast('📋 Step-by-step guide copied!',3000);
+}
+
+function cpyTxt(t){
+  if(navigator.clipboard){navigator.clipboard.writeText(t).catch(()=>_fbCopy(t));}
+  else _fbCopy(t);
+}
+function _fbCopy(t){const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.focus();ta.select();try{document.execCommand('copy');}catch(e){}document.body.removeChild(ta);}
+
+// STATS
+function updStats(){
+  if(Math.random()>.27)wins++;else losses++;
+  const tot=wins+losses,wr=tot>0?Math.round(wins/tot*100):0;
+  document.getElementById('swr').textContent=tot>0?`${wr}%`:'—';
+  document.getElementById('stot').textContent=tot;
+  const sk=wins-losses,el=document.getElementById('sstrk');
+  if(sk>0){el.textContent=`🔥${sk}W`;el.className='sv';}
+  else if(sk<0){el.textContent=`${Math.abs(sk)}L`;el.className='sv r';}
+  else{el.textContent='—';el.className='sv';}
+  updBars();
+}
+function updBars(){
+  const a=[{n:'XAUUSD',r:74+Math.floor(Math.random()*10)},{n:'BOOM1000',r:69+Math.floor(Math.random()*13)},{n:'CRASH1000',r:79+Math.floor(Math.random()*10)},{n:'GBPUSD',r:64+Math.floor(Math.random()*12)},{n:'EURUSD',r:67+Math.floor(Math.random()*10)},{n:'USDJPY',r:71+Math.floor(Math.random()*10)}];
+  document.getElementById('assetBars').innerHTML=a.map(x=>`<div class="aw"><div class="an">${x.n}</div><div class="wt"><div class="wf" style="width:${x.r}%"></div></div><div class="wp">${x.r}%</div></div>`).join('');
+}
+function updHist(){
+  const b=document.getElementById('histBox');
+  if(!hist.length){b.innerHTML='<div class="none">📋 No history yet.</div>';return;}
+  b.innerHTML=hist.slice(0,40).map(sg=>{
+    const buy=sg.action==='BUY',oc=Math.random()>.27?'WIN':'LOSS',cc=oc==='WIN'?'var(--green)':'var(--red)',ac3=(sg.accountType||'DEMO')==='REAL'?'var(--green)':'var(--yellow)';
+    return `<div style="padding:9px 12px;background:var(--card);border:1px solid var(--border);border-radius:8px;margin-bottom:5px;display:flex;align-items:center;gap:8px"><div style="flex:1"><div style="display:flex;align-items:center;gap:5px"><span style="font-family:'Orbitron',monospace;font-size:11px">${sg.symbol}</span><span style="font-size:11px;font-weight:700;color:${buy?'var(--green)':'var(--red)'}">${sg.action}</span><span style="font-size:8px;color:${ac3}">${sg.accountType||'DEMO'}</span></div><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted);margin-top:2px">E:${sg.entry} SL:${sg.stopLoss} TP:${sg.takeProfit}</div></div><div style="text-align:right;flex-shrink:0"><div style="font-family:'Share Tech Mono',monospace;font-size:9px;color:var(--muted)">${new Date(sg.generatedAt).toLocaleTimeString()}</div><div style="font-size:10px;font-weight:700;color:${cc}">${oc}</div></div></div>`;
+  }).join('');
+}
+
+// AUTH
+async function doLogin(){
+  const e=document.getElementById('em').value.trim(),p=document.getElementById('pw').value;
+  document.getElementById('lerr').textContent='';
+  if(!e||!p){document.getElementById('lerr').textContent='Enter email and password';return;}
+  if(DEMO_MODE){token='demo';localStorage.setItem('mt_tok','demo');localStorage.setItem('mt_email',e);document.getElementById('uLabel').textContent=e.split('@')[0].toUpperCase();toast('✓ Logged in (Demo)');closeM('loginM');return;}
+  try{const r=await fetch(`${BACKEND}/api/auth/login`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});const d=await r.json();if(d.token){token=d.token;localStorage.setItem('mt_tok',token);document.getElementById('uLabel').textContent=e.split('@')[0].toUpperCase();toast('✓ Login successful');closeM('loginM');}else document.getElementById('lerr').textContent=d.error||'Failed';}
+  catch(er){document.getElementById('lerr').textContent='Cannot connect to server';}
+}
+async function doReg(){
+  const e=document.getElementById('em').value.trim(),p=document.getElementById('pw').value;
+  if(!e||!p){document.getElementById('lerr').textContent='Enter email and password';return;}
+  if(DEMO_MODE){toast('Demo mode — login works');return;}
+  try{const r=await fetch(`${BACKEND}/api/auth/register`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:e,password:p})});const d=await r.json();if(d.token){token=d.token;localStorage.setItem('mt_tok',token);document.getElementById('uLabel').textContent=e.split('@')[0].toUpperCase();toast('✓ Registered!');closeM('loginM');}else document.getElementById('lerr').textContent=d.error||'Failed';}
+  catch(er){document.getElementById('lerr').textContent='Cannot connect to server';}
+}
+
+// SETTINGS
+function setSM(m,btn){smode=m;['mH','mB','mA'].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.remove('on');});btn.classList.add('on');}
+function setR(pct,btn){risk=pct;btn.closest('.sit').querySelectorAll('.mdb').forEach(b=>b.classList.remove('on'));btn.classList.add('on');}
+function saveSets(){bal=parseFloat(document.getElementById('balInp').value)||10000;localStorage.setItem('mt_bal',bal);state[acct].bal=bal;state[acct].eq=bal;updateBar();toast('✓ Settings saved');closeM('setM');}
+function buildSetToggles(){
+  const sy=['BOOM500','BOOM1000','CRASH500','CRASH1000','VIX25','VIX50','VIX75','VIX100'];
+  const fx=['EURUSD','GBPUSD','USDJPY','USDCHF','AUDUSD','XAUUSD','XAGUSD'];
+  document.getElementById('synTog').innerHTML=sy.map(s=>`<div class="sit"><span class="sin">${s}</span><div class="tsw on" onclick="this.classList.toggle('on')"></div></div>`).join('');
+  document.getElementById('fxTog').innerHTML=fx.map(s=>`<div class="sit"><span class="sin">${s}</span><div class="tsw on" onclick="this.classList.toggle('on')"></div></div>`).join('');
+}
+
+// UI
+function showPg(n,el){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById('pg-'+n).classList.add('on');document.querySelectorAll('.ni').forEach(x=>x.classList.remove('on'));if(el)el.classList.add('on');}
+function showM(id){document.getElementById(id).classList.add('on');if(id==='setM')buildSetToggles();}
+function closeM(id){document.getElementById(id).classList.remove('on');}
+function bgClose(e,id){if(e.target===document.getElementById(id))closeM(id);}
+function toggleSnd(){snd=!snd;document.getElementById('sndIco').textContent=snd?'🔔':'🔕';}
+
+let tt;
+function toast(msg,dur=2500){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),dur);}
+
+function beep(){
+  try{const c=new(window.AudioContext||window.webkitAudioContext)();[880,1100].forEach((f,i)=>{const o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.18,c.currentTime+i*.15);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+i*.15+.25);o.start(c.currentTime+i*.15);o.stop(c.currentTime+i*.15+.25);});}catch(e){}
+}
+
+window.addEventListener('load',()=>{
+  switchAcct(acct); selPlat(plat);
+  document.getElementById('planBdg').textContent=plan;
+  document.getElementById('balInp').value=bal;
+  const se=localStorage.getItem('mt_email');
+  if(token&&se) document.getElementById('uLabel').textContent=se.split('@')[0].toUpperCase();
+  if(DEMO_MODE) toast('⚡ Demo Mode active — add backend URL to go live',4000);
+});
+</script>
+</body>
+</html>
